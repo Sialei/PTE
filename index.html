@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<title>PTE Adventure</title>
+
+<style>
+
+/* =========================
+   页面背景
+   ========================= */
+
+body{
+font-family:'Segoe UI',Arial,sans-serif;
+background-image:url('bkg.jpg');
+background-size:cover;
+background-attachment:fixed;
+margin:0;
+padding:20px;
+display:flex;
+flex-direction:column;
+align-items:center;
+min-height:100vh;
+}
+
+/* 标题 */
+
+.main-title{
+color:#e8fa19f9;
+font-size:28px;
+font-weight:bold;
+margin-bottom:22px;
+text-shadow:1px 1px 4px rgba(255,255,255,0.8);
+}
+
+
+/* =========================
+   主布局（左右两栏）
+   ========================= */
+
+.dashboard{
+display:flex;
+align-items: flex-start;
+width:100%;
+max-width:920px;
+gap:30px;
+}
+
+/* 左右平分 */
+
+.left-panel{
+   flex:1.15;
+   display:flex;
+flex-direction:column;
+}
+.right-panel{
+flex:0.85;
+display:flex;
+flex-direction:column;
+
+}
+
+
+/* =========================
+   卡片样式
+   ========================= */
+
+.box{
+
+background:rgba(255,255,255,0.95);
+
+padding:25px 35px;
+
+border-radius:18px;
+
+box-shadow:0 4px 15px rgba(0,0,0,0.05);
+
+margin-bottom:15px;
+
+}
+
+
+/* 任务输入行 */
+
+.stat-item{
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+margin:7px 0;
+
+color:#2ecc71;
+font-weight:bold;
+padding: 0 10px;
+
+}
+
+/* XP提示 */
+
+.xp-hint{
+font-size:0.8em;
+color:#95a5a6;
+margin-left:5px;
+}
+
+
+/* 输入框 */
+
+input{
+
+width:65px;
+
+padding:6px;
+
+border:1px solid #ddd;
+
+border-radius:8px;
+
+text-align:center;
+
+}
+
+
+/* 按钮 */
+
+button{
+
+width:100%;
+
+padding:13px;
+
+background:#2ecc71;
+
+color:white;
+
+border:none;
+
+border-radius:11px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:0.25s;
+
+margin-top: 10px;
+
+}
+
+button:hover{
+
+background:#27ae60;
+
+transform:translateY(-2px);
+
+}
+
+
+/* bonus提示 */
+
+.bonus-hint{
+
+color:#e67e22;
+
+font-size:13px;
+
+margin-top:10px;
+
+text-align:center;
+
+font-weight:bold;
+
+}
+
+
+/* =========================
+   历史记录
+   ========================= */
+
+.history-box{
+
+max-height:180px;
+
+overflow-y:auto;
+
+}
+
+.log-entry{
+
+font-size:12px;
+
+padding:6px 0;
+
+border-bottom:1px dotted #eee;
+
+color:#34495e;
+
+}
+.log-date{
+   color: #3498db;
+   font-weight: bold;
+   margin-right: 5px;
+}
+
+
+/* =========================
+   地图区域
+   ========================= */
+
+.right-panel{
+
+background:rgba(255,255,255,0.9);
+
+border-radius:20px;
+
+border:2px solid #2ecc71;
+
+/* 关键：让地图居中 */
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+}
+
+
+/* 地图容器 */
+
+.map{
+width:300px;
+height:530px;
+position:relative;
+
+}
+
+
+/* SVG路线 */
+
+svg{
+
+position:absolute;
+
+width:100%;
+height:100%;
+
+}
+
+
+/* =========================
+   小人（沿路径移动）
+   ========================= */
+
+#hero{
+
+position:absolute;
+
+font-size:40px;
+
+/* 路线 */
+
+offset-path:path("M150 480 C260 420 40 350 150 300 S260 180 150 100");
+
+/* 初始进度 */
+
+offset-distance:0%;
+
+/* 动画 */
+
+transition:all 0.7s ease;
+
+/* 翻转方向 */
+
+transform:scaleX(-1);
+
+}
+
+
+/* =========================
+   地标
+   ========================= */
+
+.landmark{
+
+position:absolute;
+
+font-size:28px;
+
+}
+
+.start{
+left:165px;
+top:470px;
+}
+
+.mid{
+left:98px;
+top:288px;
+}
+
+.mid2{
+left:220px;
+top:180px;
+}
+
+.end{
+left:150px;
+top:100px;
+}
+
+</style>
+</head>
+
+
+
+<body>
+
+<div class="main-title">🎮 PTE ADVENTURE</div>
+
+<div class="dashboard">
+
+
+<!-- 左侧面板 -->
+
+<div class="left-panel">
+
+<div class="box">
+
+<div style="display:flex;justify-content:space-between;align-items:baseline;">
+
+<b style="font-size:22px;color:#2ecc71;">
+LV <span id="level">1</span>
+</b>
+
+<span style="color:#7f8c8d;">
+Total: <b id="totalxp">0</b> XP
+</span>
+
+</div>
+
+<div style="color:#e74c3c;font-size:12px;margin:5px 0;">
+Next Level Need: <span id="needxp">200</span> XP
+</div>
+
+<hr style="border:0;border-top:1px solid #f0fdf4;margin:10px 0;">
+
+
+<div class="stat-item">
+    <div>Vocabulary<span class="xp-hint">(1XP)</span></div>
+    <input id="v" type="number">
+</div>
+
+<div class="stat-item">
+    <div>Listening<span class="xp-hint">(2XP)</span></div>
+    <input id="l" type="number">
+</div>
+
+<div class="stat-item">
+    <div>Speaking<span class="xp-hint">(3XP)</span></div>
+    <input id="s" type="number">
+</div>
+
+<div class="stat-item">
+    <div>Reading<span class="xp-hint">(2XP)</span></div>
+    <input id="r" type="number">
+</div>
+
+<div class="stat-item">
+    <div>Writing<span class="xp-hint">(10XP)</span></div>
+    <input id="w" type="number">
+</div>
+
+
+
+<button onclick="addXP()">SUBMIT DAILY QUEST</button>
+
+<button onclick="resetData()">RESET DATA</button>
+
+<div class="bonus-hint">
+Target: L>=10, S>=10, V>=50 (+20XP)
+</div>
+
+</div>
+
+
+
+<div class="box history-box">
+
+<div style="font-size:12px;color:#95a5a6;font-weight:bold;margin-bottom:10px;border-bottom:1px solid #eee;">
+ADVENTURE HISTORY
+</div>
+
+<div id="history-list"></div>
+
+</div>
+
+</div>
+
+
+
+<!-- 右侧地图 -->
+
+<div class="right-panel">
+
+<div class="map">
+
+
+<svg>
+
+<path
+
+d="M150 480 C260 420 40 350 150 300 S260 180 150 100"
+
+stroke="#bdc3c7"
+
+stroke-width="5"
+
+fill="none"
+
+stroke-dasharray="10 10"
+
+/>
+
+</svg>
+
+
+<div class="landmark start">🌱</div>
+<div class="landmark mid">⛰️</div>
+<div class="landmark mid2">🏕️</div>
+<div class="landmark end">🏰</div>
+
+<div id="hero">🏃</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+/* =========================
+   本地存储 key
+   ========================= */
+
+const STORAGE_KEY="pte_adventure_v2";
+
+
+/* 如果没有数据则初始化 */
+
+let data=JSON.parse(localStorage.getItem(STORAGE_KEY))||{
+
+totalXP:0,
+
+history:[]
+
+};
+
+
+
+/* =========================
+   计算等级
+   ========================= */
+
+function calculateLevelInfo(xp){
+
+let level=1;
+
+let requirement=200;
+
+let tempXP=xp;
+
+while(tempXP>=requirement){
+
+tempXP-=requirement;
+
+level++;
+
+requirement+=20;
+
+}
+
+return{
+
+level,
+
+remaining:tempXP,
+
+nextLimit:requirement
+
+};
+
+}
+
+
+
+/* =========================
+   更新界面
+   ========================= */
+
+function updateDisplay(){
+
+const info=calculateLevelInfo(data.totalXP);
+
+
+/* 更新数值 */
+
+document.getElementById('totalxp').innerText=data.totalXP;
+
+document.getElementById('level').innerText=info.level;
+
+document.getElementById('needxp').innerText=info.nextLimit-info.remaining;
+
+
+/* 小人移动 */
+
+let progress=(info.remaining/info.nextLimit)*100;
+
+document.getElementById('hero').style.offsetDistance=progress+"%";
+
+
+/* 历史记录 */
+
+const list = document.getElementById('history-list');
+list.innerHTML = data.history.slice().reverse().map(i => `
+    <div class="log-entry">
+        <span class="log-date">${i.date}</span> 
+        <b style="color:#2ecc71;">+${i.gain}XP</b> 
+        (V:${i.v} L:${i.l} S:${i.s} R:${i.r} W:${i.w})
+    </div>
+`).join('');
+
+}
+
+
+
+/* =========================
+   添加XP
+   ========================= */
+
+function addXP(){
+
+let v=Number(document.getElementById('v').value)||0;
+
+let l=Number(document.getElementById('l').value)||0;
+
+let s=Number(document.getElementById('s').value)||0;
+
+let r=Number(document.getElementById('r').value)||0;
+
+let w=Number(document.getElementById('w').value)||0;
+
+/* XP计算 */
+
+let gain=v*1+l*2+s*3+r*2+10*w;
+
+if(gain===0) return alert("Start your training!");
+
+
+let oldLevel=calculateLevelInfo(data.totalXP).level;
+
+
+/* 日期 */
+
+const now=new Date();
+
+const dateStr=`${now.getMonth()+1}/${now.getDate()}`;
+
+
+/* 更新数据 */
+
+data.totalXP+=gain;
+
+data.history.push({date:dateStr,gain,v,l,s,r,w});
+
+
+localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+
+
+if(calculateLevelInfo(data.totalXP).level>oldLevel){
+
+alert("LEVEL UP!");
+
+}
+
+
+updateDisplay();
+
+
+/* 清空输入 */
+
+document.querySelectorAll("input").forEach(i=>i.value="");
+
+}
+
+
+
+/* =========================
+   重置数据
+   ========================= */
+
+function resetData(){
+
+localStorage.removeItem(STORAGE_KEY);
+
+location.reload();
+
+}
+
+
+
+/* 初始化 */
+
+updateDisplay();
+
+</script>
+
+</body>
+
+</html>
